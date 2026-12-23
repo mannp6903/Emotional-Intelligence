@@ -1,0 +1,325 @@
+:root {
+  --fog: #c5d1dc;
+  --open-sky: #f7fafc;
+  --sun: #ffc23d;
+  --ink: #14283b;
+  --ink-soft: #2f4557;
+  --alarm: #8a1c1c;
+
+  --text: 1.125rem;
+  --question: clamp(1.5rem, 1.25rem + 1.2vw, 2rem);
+  --large: clamp(2.75rem, 1.75rem + 4.6vw, 5rem);
+  --medium: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --small: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+
+  font: 400 var(--text) / 1.5 Seravek, 'Gill Sans Nova', Candara, Calibri, 'Noto Sans', system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--fog);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* The fog lifts and the sun comes into focus as --clarity goes from 0 to 1. */
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  min-height: 100dvh;
+  background: color-mix(in oklab, var(--open-sky) calc(var(--clarity) * 100%), var(--fog));
+  transition: background-color 900ms ease-out;
+}
+
+.sun {
+  --size: min(84vw, 34rem);
+  position: absolute;
+  z-index: -1;
+  top: max(1.5rem, 50dvh - 24rem);
+  left: calc(50% - var(--size) / 2 + min(14vw, 12rem));
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--sun) calc(15% + 85% * var(--clarity)), white);
+  opacity: calc(0.55 + 0.45 * var(--clarity));
+  filter: blur(calc((1 - var(--clarity)) * 5rem));
+  transition:
+    background-color 900ms ease-out,
+    opacity 900ms ease-out,
+    filter 900ms ease-out;
+}
+
+.stage,
+.stage > form {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.5rem;
+}
+
+.stage {
+  width: 100%;
+  max-width: 46rem;
+  min-height: min(100dvh, 48rem);
+  margin: auto;
+  padding: clamp(1.75rem, 6vw, 3.5rem) clamp(1.25rem, 5vw, 2rem);
+}
+
+.stage > form {
+  grid-row: 1 / -1;
+}
+
+.body {
+  display: grid;
+  align-content: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.body.fill {
+  align-content: start;
+}
+
+.actions {
+  display: grid;
+  gap: 0.75rem;
+  min-height: 3rem;
+}
+
+h1 {
+  font-size: var(--question);
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.option,
+.answer,
+h2,
+.past p {
+  overflow-wrap: anywhere;
+}
+
+.option {
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.option[data-size='large'] {
+  font-size: var(--large);
+}
+
+.option[data-size='medium'] {
+  font-size: var(--medium);
+}
+
+.option[data-size='small'] {
+  font-size: var(--small);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:is(button, input, textarea):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Answers all look alike, so the app never leans toward one. */
+.answer {
+  min-height: 4rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.82);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 150ms;
+}
+
+.answer:active {
+  background: var(--sun);
+}
+
+@media (hover: hover) {
+  .answer:hover {
+    background: var(--sun);
+  }
+}
+
+.forward {
+  min-height: 4rem;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--ink);
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.quiet {
+  justify-self: start;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.75rem;
+}
+
+.pair .answer {
+  padding-inline: 0.5rem;
+}
+
+.footnote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+}
+
+.duel {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 0.75rem;
+}
+
+.duel .answer {
+  min-height: clamp(8rem, 24dvh, 12rem);
+  font-size: var(--medium);
+  letter-spacing: -0.015em;
+}
+
+.duel .answer:not([data-size='large']) {
+  font-size: var(--small);
+  letter-spacing: 0;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.list .answer {
+  text-align: start;
+}
+
+textarea,
+input {
+  width: 100%;
+  border: 2px solid var(--ink-soft);
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.82);
+  padding: 1rem 1.25rem;
+}
+
+textarea {
+  min-height: clamp(12rem, 42dvh, 22rem);
+  resize: vertical;
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.error {
+  min-height: 1.5em;
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+.past {
+  list-style: none;
+}
+
+.past li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.25rem;
+}
+
+.past li + li {
+  border-top: 1px solid var(--ink-soft);
+}
+
+.past h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.past .quiet {
+  padding-top: 0;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .duel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .duel .answer {
+    min-height: 16rem;
+  }
+
+  .forward {
+    justify-self: start;
+    min-width: 14rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
